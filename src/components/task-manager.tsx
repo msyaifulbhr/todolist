@@ -129,10 +129,11 @@ export function TaskManager() {
 
     // Find the correct array to reorder based on the current filter
     const sourceList = [...tasks];
-    const [removed] = sourceList.splice(source.index, 1);
-    sourceList.splice(destination.index, 0, removed);
+    const reorderedTasks = Array.from(tasks);
+    const [movedItem] = reorderedTasks.splice(source.index, 1);
+    reorderedTasks.splice(destination.index, 0, movedItem);
     
-    setTasks(sourceList);
+    setTasks(reorderedTasks);
   };
 
   return (

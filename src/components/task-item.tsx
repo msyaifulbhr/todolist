@@ -20,6 +20,30 @@ interface TaskItemProps {
   focusing: string | null;
 }
 
+// Helper to generate a consistent color class from a category string
+const getCategoryColorClass = (category: string) => {
+    if (!category) return 'bg-muted text-muted-foreground';
+    
+    let hash = 0;
+    for (let i = 0; i < category.length; i++) {
+        hash = category.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    hash = hash & hash;
+
+    const colors = [
+        'bg-sky-200 text-sky-800',
+        'bg-amber-200 text-amber-800',
+        'bg-emerald-200 text-emerald-800',
+        'bg-violet-200 text-violet-800',
+        'bg-rose-200 text-rose-800',
+        'bg-lime-200 text-lime-800',
+        'bg-fuchsia-200 text-fuchsia-800',
+    ];
+
+    return colors[Math.abs(hash) % colors.length];
+}
+
+
 export function TaskItem({ task, onToggleComplete, onEdit, onDelete, onToggleFocus, isDragging, isFocused, isDisabled, focusing }: TaskItemProps) {
   const handleEdit = () => {
     if (!isDisabled) onEdit(task);
@@ -37,7 +61,7 @@ export function TaskItem({ task, onToggleComplete, onEdit, onDelete, onToggleFoc
     <Card className={cn(
       "w-full transition-all duration-300",
       isDragging ? "shadow-lg scale-105" : "shadow-sm",
-      task.completed ? "bg-green-100 dark:bg-green-900/30" : "bg-card",
+      task.completed ? "bg-muted/50" : "bg-card",
       isFocused && !task.completed ? "ring-2 ring-primary shadow-lg" : "",
       isDisabled ? "opacity-50 bg-secondary/40" : "hover:shadow-md",
     )}>
@@ -55,7 +79,14 @@ export function TaskItem({ task, onToggleComplete, onEdit, onDelete, onToggleFoc
             {task.title}
           </p>
         </div>
-        <Badge variant={task.completed ? 'outline' : 'secondary'} className="hidden sm:inline-flex shrink-0">{task.category}</Badge>
+        <Badge 
+          className={cn(
+            "hidden sm:inline-flex shrink-0 border-transparent",
+            !task.completed ? getCategoryColorClass(task.category) : "bg-background text-muted-foreground"
+          )}
+        >
+          {task.category}
+        </Badge>
         <div className="flex items-center gap-1 shrink-0">
           <TooltipProvider>
               <Tooltip>
