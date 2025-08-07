@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Play, Pause, RefreshCw, Coffee } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -18,20 +18,18 @@ export function PomodoroTimer() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [showBreakDialog, setShowBreakDialog] = useState(false);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
+  // Request notification permission on component mount
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-        const audio = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_2b40ee7870.mp3');
-        audio.preload = 'auto';
-        audioRef.current = audio;
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      if (Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+        Notification.requestPermission();
+      }
     }
   }, []);
 
-  const playSound = () => {
-    if (audioRef.current) {
-        audioRef.current.currentTime = 0;
-        audioRef.current.play().catch(e => console.error("Error playing sound:", e));
+  const showNotification = (title: string, body: string) => {
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
+      new Notification(title, { body });
     }
   };
 
@@ -57,16 +55,16 @@ export function PomodoroTimer() {
     setIsActive(true);
     setIsBreak(true);
     setTimeLeft(BREAK_DURATION);
-    playSound();
+    showNotification('Waktunya Istirahat!', 'Nikmati waktu istirahat singkat Anda selama 5 menit.');
     setShowBreakDialog(false);
-  }, [playSound]);
+  }, []);
   
   const startWork = useCallback(() => {
     setIsActive(true);
     setIsBreak(false);
     setTimeLeft(WORK_DURATION);
-    playSound();
-  }, [playSound])
+    showNotification('Waktunya Fokus!', 'Sesi fokus selama 25 menit dimulai.');
+  }, [])
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
@@ -76,12 +74,13 @@ export function PomodoroTimer() {
         setTimeLeft((prevTime) => prevTime - 1);
       }, 1000);
     } else if (isActive && timeLeft === 0) {
-      if (isBreak) { // Break finished, start work
-        startWork();
-      } else { // Work finished, ask to start break
-        setIsActive(false);
-        playSound();
+      setIsActive(false);
+      if (isBreak) { // Break finished
+        showNotification('Istirahat Selesai!', 'Waktunya kembali fokus. Anda dapat memulai sesi berikutnya.');
+        resetTimer(); // Reset to work session after break
+      } else { // Work finished
         triggerConfetti();
+        showNotification('Sesi Fokus Selesai!', 'Kerja bagus! Sekarang waktunya istirahat.');
         setShowBreakDialog(true);
       }
     }
@@ -91,7 +90,7 @@ export function PomodoroTimer() {
         clearInterval(interval);
       }
     };
-  }, [isActive, timeLeft, isBreak, startBreak, startWork, playSound]);
+  }, [isActive, timeLeft, isBreak, startBreak, startWork, resetTimer]);
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
