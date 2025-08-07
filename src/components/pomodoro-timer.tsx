@@ -27,11 +27,11 @@ export function PomodoroTimer() {
     }
   }, []);
 
-  const showNotification = (title: string, body: string) => {
+  const showNotification = useCallback((title: string, body: string) => {
     if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'granted') {
       new Notification(title, { body });
     }
-  };
+  }, []);
 
   const triggerConfetti = () => {
     setShowConfetti(true);
@@ -57,15 +57,8 @@ export function PomodoroTimer() {
     setTimeLeft(BREAK_DURATION);
     showNotification('Waktunya Istirahat!', 'Nikmati waktu istirahat singkat Anda selama 5 menit.');
     setShowBreakDialog(false);
-  }, []);
+  }, [showNotification]);
   
-  const startWork = useCallback(() => {
-    setIsActive(true);
-    setIsBreak(false);
-    setTimeLeft(WORK_DURATION);
-    showNotification('Waktunya Fokus!', 'Sesi fokus selama 25 menit dimulai.');
-  }, [])
-
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
 
@@ -90,7 +83,7 @@ export function PomodoroTimer() {
         clearInterval(interval);
       }
     };
-  }, [isActive, timeLeft, isBreak, startBreak, startWork, resetTimer]);
+  }, [isActive, timeLeft, isBreak, resetTimer, showNotification]);
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
