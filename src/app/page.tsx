@@ -1,6 +1,13 @@
 'use client';
 import { TaskManager } from '@/components/task-manager';
+import { useEffect, useState } from 'react';
 
 export default function Home() {
-  return <TaskManager />;
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  return isClient ? <TaskManager /> : null;
 }

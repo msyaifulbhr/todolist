@@ -12,7 +12,7 @@ import type { Task } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PomodoroTimer } from '@/components/pomodoro-timer';
-
+import { DropResult } from '@hello-pangea/dnd';
 
 export function TaskManager() {
   const [tasks, setTasks] = useLocalStorage<Task[]>('tasks', []);
@@ -21,14 +21,9 @@ export function TaskManager() {
   const [searchTerm, setSearchTerm] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [isClient, setIsClient] = useState(false);
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
 
   const { toast } = useToast();
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   const filteredTasks = useMemo(() => {
     return tasks
@@ -51,7 +46,7 @@ export function TaskManager() {
   const handleSaveTask = (taskData: Omit<Task, 'id' | 'completed'>) => {
     if (editingTask) {
       setTasks(tasks.map(t => t.id === editingTask.id ? { ...t, ...taskData } : t));
-      toast({ title: 'Task Updated', description: 'Your task has been successfully updated.' });
+      toast({ title: 'Tugas Diperbarui', description: 'Tugas Anda telah berhasil diperbarui.' });
     } else {
       const newTask: Task = {
         id: window.crypto.randomUUID(),
@@ -59,7 +54,7 @@ export function TaskManager() {
         completed: false,
       };
       setTasks([newTask, ...tasks]);
-      toast({ title: 'Task Added', description: 'A new task has been added to your list.' });
+      toast({ title: 'Tugas Ditambahkan', description: 'Tugas baru telah ditambahkan ke daftar Anda.' });
     }
     setEditingTask(null);
     setIsFormOpen(false);
@@ -73,7 +68,7 @@ export function TaskManager() {
   const confirmDeleteTask = () => {
     if(deleteTaskId) {
         setTasks(tasks.filter(t => t.id !== deleteTaskId));
-        toast({ title: 'Task Deleted', description: 'The task has been removed.' });
+        toast({ title: 'Tugas Dihapus', description: 'Tugas telah dihapus.' });
         setDeleteTaskId(null);
     }
   }
@@ -81,17 +76,24 @@ export function TaskManager() {
   const handleToggleComplete = (taskId: string) => {
     setTasks(tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t));
   };
+  
+  const onDragEnd = (result: DropResult) => {
+    const { destination, source } = result;
+    if (!destination) return;
 
-  if (!isClient) {
-    return (
-        <div className="min-h-screen bg-background flex items-center justify-center">
-            <div className="flex items-center gap-3">
-                 <ListTodo className="h-10 w-10 text-primary animate-pulse" />
-                 <h1 className="text-4xl font-bold font-headline text-muted-foreground animate-pulse">Loading Tasks...</h1>
-            </div>
-        </div>
-    );
-  }
+    if (
+      destination.droppableId === source.droppableId &&
+      destination.index === source.index
+    ) {
+      return;
+    }
+
+    const reorderedTasks = Array.from(tasks);
+    const [removed] = reorderedTasks.splice(source.index, 1);
+    reorderedTasks.splice(destination.index, 0, removed);
+
+    setTasks(reorderedTasks);
+  };
 
   return (
     <>
@@ -102,7 +104,7 @@ export function TaskManager() {
             <div className="bg-primary/20 p-2 rounded-lg">
                 <ListTodo className="h-8 w-8 text-primary" />
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold font-headline text-foreground">Offline Tasker</h1>
+            <h1 className="text-3xl md:text-4xl font-bold font-headline text-foreground">Tasker Offline</h1>
           </div>
           <div className="flex items-center gap-4">
             <PomodoroTimer />
@@ -122,7 +124,7 @@ export function TaskManager() {
           />
           <Button onClick={() => { setEditingTask(null); setIsFormOpen(true); }} className="w-full md:w-auto shrink-0">
             <Plus className="mr-2 h-4 w-4" />
-            Add Task
+            Tambah Tugas
           </Button>
         </div>
 
@@ -131,6 +133,7 @@ export function TaskManager() {
           onToggleComplete={handleToggleComplete}
           onEdit={handleEditTask}
           onDelete={(id) => setDeleteTaskId(id)}
+          onDragEnd={onDragEnd}
         />
         
       </main>
@@ -146,14 +149,14 @@ export function TaskManager() {
     <AlertDialog open={!!deleteTaskId} onOpenChange={(open) => !open && setDeleteTaskId(null)}>
         <AlertDialogContent>
             <AlertDialogHeader>
-                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogTitle>Apakah Anda benar-benar yakin?</AlertDialogTitle>
                 <AlertDialogDescription>
-                    This action cannot be undone. This will permanently delete your task.
+                    Tindakan ini tidak dapat dibatalkan. Ini akan menghapus tugas Anda secara permanen.
                 </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-                <AlertDialogCancel onClick={() => setDeleteTaskId(null)}>Cancel</AlertDialogCancel>
-                <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={confirmDeleteTask}>Delete</AlertDialogAction>
+                <AlertDialogCancel onClick={() => setDeleteTaskId(null)}>Batal</AlertDialogCancel>
+                <AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={confirmDeleteTask}>Hapus</AlertDialogAction>
             </AlertDialogFooter>
         </AlertDialogContent>
     </AlertDialog>

@@ -11,8 +11,8 @@ import type { Task } from '@/types';
 import { useEffect } from 'react';
 
 const formSchema = z.object({
-  title: z.string().min(1, { message: 'Title is required.' }).max(100),
-  category: z.string().min(1, { message: 'Category is required.' }).max(30),
+  title: z.string().min(1, { message: 'Judul harus diisi.' }).max(100),
+  category: z.string().min(1, { message: 'Kategori harus diisi.' }).max(30),
 });
 
 type TaskFormValues = z.infer<typeof formSchema>;
@@ -57,9 +57,9 @@ export function TaskForm({ isOpen, onOpenChange, onSave, task }: TaskFormProps) 
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{task ? 'Edit Task' : 'Add New Task'}</DialogTitle>
+          <DialogTitle>{task ? 'Edit Tugas' : 'Tambah Tugas Baru'}</DialogTitle>
           <DialogDescription>
-            {task ? "Update your task details below." : "Fill in the details for your new task."}
+            {task ? "Perbarui detail tugas Anda di bawah ini." : "Isi detail untuk tugas baru Anda."}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -69,9 +69,9 @@ export function TaskForm({ isOpen, onOpenChange, onSave, task }: TaskFormProps) 
               name="title"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Title</FormLabel>
+                  <FormLabel>Judul</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Buy groceries" {...field} />
+                    <Input placeholder="contoh, Beli bahan makanan" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -82,16 +82,16 @@ export function TaskForm({ isOpen, onOpenChange, onSave, task }: TaskFormProps) 
               name="category"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Category</FormLabel>
+                  <FormLabel>Kategori</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Personal" {...field} />
+                    <Input placeholder="contoh, Pribadi" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
             <DialogFooter>
-              <Button type="submit">Save Task</Button>
+              <Button type="submit">Simpan Tugas</Button>
             </DialogFooter>
           </form>
         </Form>

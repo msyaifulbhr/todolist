@@ -1,6 +1,6 @@
 'use client';
 
-import { Pencil, Trash2 } from 'lucide-react';
+import { GripVertical, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,21 +13,26 @@ interface TaskItemProps {
   onToggleComplete: (id: string) => void;
   onEdit: (task: Task) => void;
   onDelete: (id: string) => void;
+  isDragging?: boolean;
 }
 
-export function TaskItem({ task, onToggleComplete, onEdit, onDelete }: TaskItemProps) {
+export function TaskItem({ task, onToggleComplete, onEdit, onDelete, isDragging }: TaskItemProps) {
   return (
     <Card className={cn(
-      "w-full transition-shadow duration-200 shadow-sm hover:shadow-lg",
+      "w-full transition-shadow duration-200 shadow-sm",
+      isDragging ? "shadow-lg scale-105" : "hover:shadow-lg",
       task.completed ? "bg-card/70" : "bg-card"
     )}>
       <CardContent className="p-4 flex items-center gap-4">
-        <Checkbox
-          id={`task-${task.id}`}
-          checked={task.completed}
-          onCheckedChange={() => onToggleComplete(task.id)}
-          aria-labelledby={`task-title-${task.id}`}
-        />
+        <div className="flex items-center gap-2">
+            <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab" />
+            <Checkbox
+            id={`task-${task.id}`}
+            checked={task.completed}
+            onCheckedChange={() => onToggleComplete(task.id)}
+            aria-labelledby={`task-title-${task.id}`}
+            />
+        </div>
         <div className="flex-grow overflow-hidden">
           <label
             id={`task-title-${task.id}`}

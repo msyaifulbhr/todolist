@@ -3,8 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Play, Pause, RefreshCw, Coffee } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Progress } from '@/components/ui/progress';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 const WORK_DURATION = 25 * 60; // 25 minutes
@@ -85,9 +84,6 @@ export function PomodoroTimer() {
     return null;
   }
 
-  const duration = isBreak ? BREAK_DURATION : WORK_DURATION;
-  const progress = (1 - timeLeft / duration) * 100;
-
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
@@ -97,7 +93,7 @@ export function PomodoroTimer() {
         <div className="flex items-center justify-center space-x-4">
             <div className="flex items-center gap-1 text-sm text-muted-foreground">
                 {isBreak ? <Coffee className="text-accent" /> : <Play className={cn("text-accent", isActive && "animate-pulse")} />}
-                <span>{isBreak ? 'Break Time' : 'Focus Time'}</span>
+                <span>{isBreak ? 'Waktu Istirahat' : 'Waktu Fokus'}</span>
             </div>
             <div className="text-lg font-bold tabular-nums">
                 <span>{String(minutes).padStart(2, '0')}</span>:

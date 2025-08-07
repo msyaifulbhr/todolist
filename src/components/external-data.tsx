@@ -22,7 +22,7 @@ export function ExternalData() {
     fetch('https://worldtimeapi.org/api/ip')
       .then((res) => {
         if (!res.ok) {
-          throw new Error('Failed to fetch time data');
+          throw new Error('Gagal mengambil data waktu');
         }
         return res.json()
       })
@@ -44,9 +44,10 @@ export function ExternalData() {
 
   useEffect(() => {
     fetchData();
-  }, [fetchData]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [retryCount]); // Only re-run when retryCount changes
 
-  if (isLoading) {
+  if (isLoading && !data) {
     return (
       <div className="flex items-center space-x-4">
         <div className="flex items-center gap-2">
@@ -64,8 +65,8 @@ export function ExternalData() {
   if (error || !data) {
     return (
         <div className="flex items-center gap-2 text-sm text-destructive">
-            <span>{error || 'Could not load time data.'}</span>
-            {retryCount >= 3 && <Button variant="outline" size="sm" onClick={() => setRetryCount(0)}>Retry</Button>}
+            <span>{error || 'Tidak dapat memuat data waktu.'}</span>
+            {retryCount >= 3 && <Button variant="outline" size="sm" onClick={() => setRetryCount(0)}>Coba Lagi</Button>}
         </div>
     );
   }
