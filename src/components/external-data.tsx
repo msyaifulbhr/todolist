@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Clock, MapPin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from './ui/button';
 
 interface TimeData {
   datetime: string;
@@ -13,8 +14,11 @@ export function ExternalData() {
   const [data, setData] = useState<TimeData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
 
-  useEffect(() => {
+  const fetchData = useCallback(() => {
+    setIsLoading(true);
+    setError(null);
     fetch('https://worldtimeapi.org/api/ip')
       .then((res) => {
         if (!res.ok) {
@@ -24,14 +28,23 @@ export function ExternalData() {
       })
       .then((timeData) => {
         setData(timeData);
+        setRetryCount(0); // Reset on success
       })
       .catch((err) => {
         setError(err.message);
+        // Automatically retry up to 3 times
+        if (retryCount < 3) {
+          setTimeout(() => setRetryCount(retryCount + 1), 2000 * (retryCount + 1));
+        }
       })
       .finally(() => {
         setIsLoading(false);
       });
-  }, []);
+  }, [retryCount]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   if (isLoading) {
     return (
@@ -49,7 +62,12 @@ export function ExternalData() {
   }
 
   if (error || !data) {
-    return <div className="text-sm text-destructive">{error || 'Could not load time data.'}</div>;
+    return (
+        <div className="flex items-center gap-2 text-sm text-destructive">
+            <span>{error || 'Could not load time data.'}</span>
+            {retryCount >= 3 && <Button variant="outline" size="sm" onClick={() => setRetryCount(0)}>Retry</Button>}
+        </div>
+    );
   }
   
   const formattedTime = new Date(data.datetime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
