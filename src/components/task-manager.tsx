@@ -88,7 +88,16 @@ export function TaskManager() {
   }
 
   const handleToggleComplete = (taskId: string) => {
-    setTasks(tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t));
+    const newTasks = tasks.map(t => 
+        t.id === taskId ? { ...t, completed: !t.completed } : t
+    );
+    setTasks(newTasks);
+
+    const completedTask = newTasks.find(t => t.id === taskId);
+    if (completedTask?.completed) {
+        toast({ title: 'Kerja Bagus!', description: `Tugas "${completedTask.title}" telah selesai.` });
+    }
+
     if (focusing === taskId) {
         setFocusing(null);
     }
@@ -105,11 +114,12 @@ export function TaskManager() {
       return;
     }
 
-    const reorderedTasks = Array.from(tasks);
-    const [removed] = reorderedTasks.splice(source.index, 1);
-    reorderedTasks.splice(destination.index, 0, removed);
-
-    setTasks(reorderedTasks);
+    // Find the correct array to reorder based on the current filter
+    const sourceList = [...tasks];
+    const [removed] = sourceList.splice(source.index, 1);
+    sourceList.splice(destination.index, 0, removed);
+    
+    setTasks(sourceList);
   };
 
   return (
@@ -123,12 +133,14 @@ export function TaskManager() {
             </div>
             <h1 className="text-3xl md:text-4xl font-bold font-headline text-foreground">Tasker Offline</h1>
           </div>
-          {isClient && (
-          <div className="flex items-center gap-4">
-            <PomodoroTimer />
-            <ExternalData />
+          <div className="flex items-center gap-4 self-start md:self-center w-full md:w-auto">
+            {isClient && (
+              <>
+                <PomodoroTimer />
+                <ExternalData />
+              </>
+            )}
           </div>
-          )}
         </header>
 
         <div className="mb-6 flex flex-col md:flex-row justify-between items-center gap-4 p-4 bg-card rounded-lg shadow-sm border">
