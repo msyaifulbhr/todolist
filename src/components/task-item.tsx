@@ -1,6 +1,6 @@
 'use client';
 
-import { GripVertical, Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,20 +13,15 @@ interface TaskItemProps {
   onToggleComplete: (id: string) => void;
   onEdit: (task: Task) => void;
   onDelete: (id: string) => void;
-  isDragging: boolean;
 }
 
-export function TaskItem({ task, onToggleComplete, onEdit, onDelete, isDragging }: TaskItemProps) {
+export function TaskItem({ task, onToggleComplete, onEdit, onDelete }: TaskItemProps) {
   return (
     <Card className={cn(
-      "w-full transition-shadow duration-200 will-change-transform",
-      isDragging ? "shadow-2xl scale-105 z-10" : "shadow-sm hover:shadow-lg",
+      "w-full transition-shadow duration-200 shadow-sm hover:shadow-lg",
       task.completed ? "bg-card/70" : "bg-card"
     )}>
       <CardContent className="p-4 flex items-center gap-4">
-        <div className="cursor-grab touch-none" aria-label="Drag to reorder">
-          <GripVertical className="h-5 w-5 text-muted-foreground" />
-        </div>
         <Checkbox
           id={`task-${task.id}`}
           checked={task.completed}

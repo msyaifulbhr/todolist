@@ -1,0 +1,118 @@
+'use client';
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Play, Pause, RefreshCw, Coffee } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+
+const WORK_DURATION = 25 * 60; // 25 minutes
+const BREAK_DURATION = 5 * 60; // 5 minutes
+
+export function PomodoroTimer() {
+  const [timeLeft, setTimeLeft] = useState(WORK_DURATION);
+  const [isActive, setIsActive] = useState(false);
+  const [isBreak, setIsBreak] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    setIsClient(true);
+    if (typeof window !== 'undefined') {
+        // Preload the audio
+        const audio = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_2b40ee7870.mp3');
+        audio.preload = 'auto';
+        audioRef.current = audio;
+    }
+  }, []);
+
+  const playSound = () => {
+    if (audioRef.current) {
+        audioRef.current.currentTime = 0;
+        audioRef.current.play().catch(e => console.error("Error playing sound:", e));
+    }
+  };
+
+  const toggleTimer = () => {
+    setIsActive(!isActive);
+  };
+
+  const resetTimer = useCallback(() => {
+    setIsActive(false);
+    setIsBreak(false);
+    setTimeLeft(WORK_DURATION);
+  }, []);
+
+  const startBreak = useCallback(() => {
+    setIsActive(true);
+    setIsBreak(true);
+    setTimeLeft(BREAK_DURATION);
+    playSound();
+  }, []);
+  
+  const startWork = useCallback(() => {
+    setIsActive(true);
+    setIsBreak(false);
+    setTimeLeft(WORK_DURATION);
+    playSound();
+  }, [])
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+
+    if (isActive && timeLeft > 0) {
+      interval = setInterval(() => {
+        setTimeLeft((prevTime) => prevTime - 1);
+      }, 1000);
+    } else if (isActive && timeLeft === 0) {
+      if (isBreak) {
+        startWork();
+      } else {
+        startBreak();
+      }
+    }
+
+    return () => {
+      if (interval) {
+        clearInterval(interval);
+      }
+    };
+  }, [isActive, timeLeft, isBreak, startBreak, startWork]);
+  
+  if (!isClient) {
+    return null;
+  }
+
+  const duration = isBreak ? BREAK_DURATION : WORK_DURATION;
+  const progress = (1 - timeLeft / duration) * 100;
+
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+
+  return (
+    <Card className="w-full max-w-sm border-0 bg-transparent shadow-none">
+      <CardContent className="p-0">
+        <div className="flex items-center justify-center space-x-4">
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                {isBreak ? <Coffee className="text-accent" /> : <Play className={cn("text-accent", isActive && "animate-pulse")} />}
+                <span>{isBreak ? 'Break Time' : 'Focus Time'}</span>
+            </div>
+            <div className="text-lg font-bold tabular-nums">
+                <span>{String(minutes).padStart(2, '0')}</span>:
+                <span>{String(seconds).padStart(2, '0')}</span>
+            </div>
+            <div className="flex items-center space-x-1">
+                <Button variant="ghost" size="icon" onClick={toggleTimer}>
+                    {isActive ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+                </Button>
+                <Button variant="ghost" size="icon" onClick={resetTimer}>
+                    <RefreshCw className="h-5 w-5" />
+                </Button>
+            </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

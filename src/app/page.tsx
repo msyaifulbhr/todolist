@@ -11,6 +11,7 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { Task } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
+import { PomodoroTimer } from '@/components/pomodoro-timer';
 
 
 export default function Home() {
@@ -80,18 +81,6 @@ export default function Home() {
   const handleToggleComplete = (taskId: string) => {
     setTasks(tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t));
   };
-  
-  const handleReorder = (draggedId: string, targetId: string) => {
-    const newTasks = [...tasks];
-    const draggedIndex = newTasks.findIndex(t => t.id === draggedId);
-    const targetIndex = newTasks.findIndex(t => t.id === targetId);
-
-    if (draggedIndex === -1 || targetIndex === -1) return;
-
-    const [removed] = newTasks.splice(draggedIndex, 1);
-    newTasks.splice(targetIndex, 0, removed);
-    setTasks(newTasks);
-  };
 
   if (!isClient) {
     return (
@@ -115,7 +104,10 @@ export default function Home() {
             </div>
             <h1 className="text-3xl md:text-4xl font-bold font-headline text-foreground">Offline Tasker</h1>
           </div>
-          <ExternalData />
+          <div className="flex items-center gap-4">
+            <PomodoroTimer />
+            <ExternalData />
+          </div>
         </header>
 
         <div className="mb-6 flex flex-col md:flex-row justify-between items-center gap-4 p-4 bg-card rounded-lg shadow-sm border">
@@ -139,13 +131,9 @@ export default function Home() {
           onToggleComplete={handleToggleComplete}
           onEdit={handleEditTask}
           onDelete={(id) => setDeleteTaskId(id)}
-          onReorder={handleReorder}
         />
         
       </main>
-      <footer className="text-center py-6 text-sm text-muted-foreground">
-        <p>Drag and drop to reorder tasks.</p>
-      </footer>
     </div>
 
     <TaskForm
