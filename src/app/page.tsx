@@ -53,7 +53,7 @@ export default function Home() {
       toast({ title: 'Task Updated', description: 'Your task has been successfully updated.' });
     } else {
       const newTask: Task = {
-        id: crypto.randomUUID(),
+        id: window.crypto.randomUUID(),
         ...taskData,
         completed: false,
       };
