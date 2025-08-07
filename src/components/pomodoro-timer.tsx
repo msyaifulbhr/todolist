@@ -5,6 +5,7 @@ import { Play, Pause, RefreshCw, Coffee } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import Confetti from 'react-confetti';
 
 const WORK_DURATION = 25 * 60; // 25 minutes
 const BREAK_DURATION = 5 * 60; // 5 minutes
@@ -14,13 +15,13 @@ export function PomodoroTimer() {
   const [isActive, setIsActive] = useState(false);
   const [isBreak, setIsBreak] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     setIsClient(true);
     if (typeof window !== 'undefined') {
-        // Preload the audio
         const audio = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_2b40ee7870.mp3');
         audio.preload = 'auto';
         audioRef.current = audio;
@@ -33,6 +34,13 @@ export function PomodoroTimer() {
         audioRef.current.play().catch(e => console.error("Error playing sound:", e));
     }
   };
+
+  const triggerConfetti = () => {
+    setShowConfetti(true);
+    setTimeout(() => {
+      setShowConfetti(false);
+    }, 5000); // Confetti disappears after 5 seconds
+  }
 
   const toggleTimer = () => {
     setIsActive(!isActive);
@@ -49,6 +57,7 @@ export function PomodoroTimer() {
     setIsBreak(true);
     setTimeLeft(BREAK_DURATION);
     playSound();
+    triggerConfetti();
   }, []);
   
   const startWork = useCallback(() => {
@@ -88,27 +97,30 @@ export function PomodoroTimer() {
   const seconds = timeLeft % 60;
 
   return (
-    <Card className="w-full max-w-sm border-0 bg-transparent shadow-none">
-      <CardContent className="p-0">
-        <div className="flex items-center justify-center space-x-4">
-            <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                {isBreak ? <Coffee className="text-accent" /> : <Play className={cn("text-accent", isActive && "animate-pulse")} />}
-                <span>{isBreak ? 'Waktu Istirahat' : 'Waktu Fokus'}</span>
-            </div>
-            <div className="text-lg font-bold tabular-nums">
-                <span>{String(minutes).padStart(2, '0')}</span>:
-                <span>{String(seconds).padStart(2, '0')}</span>
-            </div>
-            <div className="flex items-center space-x-1">
-                <Button variant="ghost" size="icon" onClick={toggleTimer}>
-                    {isActive ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
-                </Button>
-                <Button variant="ghost" size="icon" onClick={resetTimer}>
-                    <RefreshCw className="h-5 w-5" />
-                </Button>
-            </div>
-        </div>
-      </CardContent>
-    </Card>
+    <>
+      {showConfetti && <Confetti recycle={false} onConfettiComplete={() => setShowConfetti(false)} />}
+      <Card className="w-full max-w-sm border-0 bg-transparent shadow-none">
+        <CardContent className="p-0">
+          <div className="flex items-center justify-center space-x-4">
+              <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                  {isBreak ? <Coffee className="text-accent" /> : <Play className={cn("text-accent", isActive && "animate-pulse")} />}
+                  <span>{isBreak ? 'Waktu Istirahat' : 'Waktu Fokus'}</span>
+              </div>
+              <div className="text-lg font-bold tabular-nums">
+                  <span>{String(minutes).padStart(2, '0')}</span>:
+                  <span>{String(seconds).padStart(2, '0')}</span>
+              </div>
+              <div className="flex items-center space-x-1">
+                  <Button variant="ghost" size="icon" onClick={toggleTimer}>
+                      {isActive ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5" />}
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={resetTimer}>
+                      <RefreshCw className="h-5 w-5" />
+                  </Button>
+              </div>
+          </div>
+        </CardContent>
+      </Card>
+    </>
   );
 }
