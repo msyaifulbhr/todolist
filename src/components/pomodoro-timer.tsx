@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import Confetti from 'react-confetti';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 
 const WORK_DURATION = 25 * 60; // 25 minutes
 const BREAK_DURATION = 5 * 60; // 5 minutes
@@ -16,6 +17,7 @@ export function PomodoroTimer() {
   const [isBreak, setIsBreak] = useState(false);
   const [isClient, setIsClient] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [showBreakDialog, setShowBreakDialog] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -50,6 +52,7 @@ export function PomodoroTimer() {
     setIsActive(false);
     setIsBreak(false);
     setTimeLeft(WORK_DURATION);
+    setShowBreakDialog(false);
   }, []);
 
   const startBreak = useCallback(() => {
@@ -57,7 +60,7 @@ export function PomodoroTimer() {
     setIsBreak(true);
     setTimeLeft(BREAK_DURATION);
     playSound();
-    triggerConfetti();
+    setShowBreakDialog(false);
   }, []);
   
   const startWork = useCallback(() => {
@@ -75,10 +78,13 @@ export function PomodoroTimer() {
         setTimeLeft((prevTime) => prevTime - 1);
       }, 1000);
     } else if (isActive && timeLeft === 0) {
-      if (isBreak) {
+      if (isBreak) { // Break finished, start work
         startWork();
-      } else {
-        startBreak();
+      } else { // Work finished, ask to start break
+        setIsActive(false);
+        playSound();
+        triggerConfetti();
+        setShowBreakDialog(true);
       }
     }
 
@@ -121,6 +127,20 @@ export function PomodoroTimer() {
           </div>
         </CardContent>
       </Card>
+      <AlertDialog open={showBreakDialog} onOpenChange={setShowBreakDialog}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Sesi Fokus Selesai!</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Kerja bagus! Apakah Anda ingin memulai waktu istirahat sekarang?
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setShowBreakDialog(false)}>Tutup</AlertDialogCancel>
+                <AlertDialogAction onClick={startBreak}>Mulai Istirahat</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+    </AlertDialog>
     </>
   );
 }
