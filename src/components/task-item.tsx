@@ -85,7 +85,7 @@ export function TaskItem({ task, onToggleComplete, onEdit, onDelete, onToggleFoc
             !task.completed ? getCategoryColorClass(task.category) : "bg-background text-muted-foreground"
           )}
         >
-          {task.category}
+          {task.category.charAt(0).toUpperCase() + task.category.slice(1)}
         </Badge>
         <div className="flex items-center gap-1 shrink-0">
           <TooltipProvider>
