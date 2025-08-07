@@ -1,9 +1,8 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { TaskList } from '@/components/task-list';
 import { FilterControls } from '@/components/filter-controls';
 import { TaskForm } from '@/components/task-form';
 import { useLocalStorage } from '@/hooks/use-local-storage';
@@ -12,6 +11,9 @@ import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PomodoroTimer } from '@/components/pomodoro-timer';
 import { DropResult } from '@hello-pangea/dnd';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const TaskList = lazy(() => import('@/components/task-list').then(module => ({ default: module.TaskList })));
 
 function FirebaseLogo() {
   return (
@@ -24,6 +26,16 @@ function FirebaseLogo() {
       <path d="M18.82 10.11L18.22 10.49L12 14.12L5.78 10.49L5.18 10.11L12 6.48L18.82 10.11M12 2L3.64 7.55L12 21.9L20.36 7.55L12 2Z" />
     </svg>
   );
+}
+
+function TaskListSkeleton() {
+    return (
+        <div className="space-y-3">
+            <Skeleton className="h-[70px] w-full" />
+            <Skeleton className="h-[70px] w-full" />
+            <Skeleton className="h-[70px] w-full" />
+        </div>
+    )
 }
 
 
@@ -127,11 +139,32 @@ export function TaskManager() {
       return;
     }
 
-    // Find the correct array to reorder based on the current filter
-    const sourceList = [...tasks];
-    const reorderedTasks = Array.from(tasks);
-    const [movedItem] = reorderedTasks.splice(source.index, 1);
-    reorderedTasks.splice(destination.index, 0, movedItem);
+    // Since filtering can change the list, we need to map the drag-and-drop index
+    // back to the original `tasks` array index. This is a simplified approach.
+    // For a more robust solution with complex filtering, a more sophisticated mapping would be needed.
+    const sourceList = [...filteredTasks];
+    const [movedItem] = sourceList.splice(source.index, 1);
+    sourceList.splice(destination.index, 0, movedItem);
+
+    // Create a map of IDs to their new order from the visible, filtered list
+    const newOrderMap = new Map(sourceList.map((t, index) => [t.id, index]));
+    
+    // Create a copy of the original tasks array to modify
+    const reorderedTasks = [...tasks];
+
+    // Sort the original tasks array based on the new order of the filtered items.
+    // Items not in the filtered list will be placed at the end, maintaining their relative order.
+    reorderedTasks.sort((a, b) => {
+        const aIndex = newOrderMap.get(a.id);
+        const bIndex = newOrderMap.get(b.id);
+
+        if (aIndex !== undefined && bIndex !== undefined) {
+            return aIndex - bIndex;
+        }
+        if (aIndex !== undefined) return -1; // a is in the list, b is not
+        if (bIndex !== undefined) return 1;  // b is in the list, a is not
+        return 0; // neither are in the list, keep original order
+    });
     
     setTasks(reorderedTasks);
   };
@@ -171,16 +204,19 @@ export function TaskManager() {
             Tambah Tugas
           </Button>
         </div>
-
-        <TaskList
-          tasks={filteredTasks}
-          onToggleComplete={handleToggleComplete}
-          onEdit={handleEditTask}
-          onDelete={(id) => setDeleteTaskId(id)}
-          onDragEnd={onDragEnd}
-          focusing={focusing}
-          onToggleFocus={handleToggleFocus}
-        />
+        <Suspense fallback={<TaskListSkeleton />}>
+        {isClient ? (
+            <TaskList
+            tasks={filteredTasks}
+            onToggleComplete={handleToggleComplete}
+            onEdit={handleEditTask}
+            onDelete={(id) => setDeleteTaskId(id)}
+            onDragEnd={onDragEnd}
+            focusing={focusing}
+            onToggleFocus={handleToggleFocus}
+            />
+        ) : <TaskListSkeleton />}
+        </Suspense>
         
       </main>
       <footer className="w-full text-center p-4 text-muted-foreground text-sm">
