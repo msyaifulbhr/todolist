@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { Plus, ListTodo } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TaskList } from '@/components/task-list';
 import { FilterControls } from '@/components/filter-controls';
@@ -12,6 +12,20 @@ import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PomodoroTimer } from '@/components/pomodoro-timer';
 import { DropResult } from '@hello-pangea/dnd';
+
+function FirebaseLogo() {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className="h-8 w-8 text-primary"
+    >
+      <path d="M18.82 10.11L18.22 10.49L12 14.12L5.78 10.49L5.18 10.11L12 6.48L18.82 10.11M12 2L3.64 7.55L12 21.9L20.36 7.55L12 2Z" />
+    </svg>
+  );
+}
+
 
 export function TaskManager() {
   const [tasks, setTasks] = useLocalStorage<Task[]>('tasks', []);
@@ -123,14 +137,14 @@ export function TaskManager() {
 
   return (
     <>
-    <div className="min-h-screen bg-background font-body text-foreground">
-      <main className="container mx-auto p-4 sm:p-6 md:p-8">
+    <div className="min-h-screen bg-background font-body text-foreground flex flex-col">
+      <main className="container mx-auto p-4 sm:p-6 md:p-8 flex-grow">
         <header className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
           <div className="flex items-center gap-3 self-start">
             <div className="bg-primary/20 p-2 rounded-lg">
-                <ListTodo className="h-8 w-8 text-primary" />
+                <FirebaseLogo />
             </div>
-            <h1 className="text-3xl md:text-4xl font-bold font-headline text-foreground">Tasker Offline</h1>
+            <h1 className="text-3xl md:text-4xl font-bold font-headline text-foreground">Todo List</h1>
           </div>
           <div className="flex items-center gap-4 self-start md:self-center w-full md:w-auto">
             {isClient && (
@@ -168,6 +182,9 @@ export function TaskManager() {
         />
         
       </main>
+      <footer className="w-full text-center p-4 text-muted-foreground text-sm">
+        made with ❤️ by M Syaiful Bahri
+      </footer>
     </div>
 
     <TaskForm

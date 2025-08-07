@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'Tasker Offline',
+  title: 'Todo List',
   description: 'Manajer tugas yang simpel dan indah.',
 };
 
