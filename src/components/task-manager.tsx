@@ -5,7 +5,6 @@ import { Plus, ListTodo } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TaskList } from '@/components/task-list';
 import { FilterControls } from '@/components/filter-controls';
-import { ExternalData } from '@/components/external-data';
 import { TaskForm } from '@/components/task-form';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { Task, Focusing } from '@/types';
@@ -137,7 +136,6 @@ export function TaskManager() {
             {isClient && (
               <>
                 <PomodoroTimer />
-                <ExternalData />
               </>
             )}
           </div>
