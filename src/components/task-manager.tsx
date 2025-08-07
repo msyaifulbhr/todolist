@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { Plus, ListTodo } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TaskList } from '@/components/task-list';
@@ -8,7 +8,7 @@ import { FilterControls } from '@/components/filter-controls';
 import { ExternalData } from '@/components/external-data';
 import { TaskForm } from '@/components/task-form';
 import { useLocalStorage } from '@/hooks/use-local-storage';
-import type { Task } from '@/types';
+import type { Task, Focusing } from '@/types';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { PomodoroTimer } from '@/components/pomodoro-timer';
@@ -22,9 +22,14 @@ export function TaskManager() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
+  const [focusing, setFocusing] = useLocalStorage<Focusing>('focusing', null);
 
   const { toast } = useToast();
 
+  const handleToggleFocus = (taskId: string) => {
+    setFocusing(prev => prev === taskId ? null : taskId);
+  };
+  
   const filteredTasks = useMemo(() => {
     return tasks
       .filter(task => {
@@ -68,6 +73,9 @@ export function TaskManager() {
   const confirmDeleteTask = () => {
     if(deleteTaskId) {
         setTasks(tasks.filter(t => t.id !== deleteTaskId));
+        if (focusing === deleteTaskId) {
+            setFocusing(null);
+        }
         toast({ title: 'Tugas Dihapus', description: 'Tugas telah dihapus.' });
         setDeleteTaskId(null);
     }
@@ -75,6 +83,9 @@ export function TaskManager() {
 
   const handleToggleComplete = (taskId: string) => {
     setTasks(tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t));
+    if (focusing === taskId) {
+        setFocusing(null);
+    }
   };
   
   const onDragEnd = (result: DropResult) => {
@@ -88,9 +99,38 @@ export function TaskManager() {
       return;
     }
 
+    // Note: This reordering logic works on the currently filtered and sorted view,
+    // not the original `tasks` array. To make drag-and-drop work correctly
+    // with filtering, a more complex mapping between filtered indices and
+    // original indices would be needed. For this implementation, we reorder
+    // based on the visible list, which might feel more intuitive to the user.
+    const reorderedVisibleTasks = Array.from(filteredTasks);
+    const [movedItem] = reorderedVisibleTasks.splice(source.index, 1);
+    reorderedVisibleTasks.splice(destination.index, 0, movedItem);
+
+    const newTasks = tasks.map(t => {
+        const newIndex = reorderedVisibleTasks.findIndex(rt => rt.id === t.id);
+        return { ...t, order: newIndex > -1 ? newIndex : Infinity };
+    }).sort((a,b) => a.order - b.order).map(({order, ...rest}) => rest);
+    
+    // A simpler approach if direct mapping is not required:
     const reorderedTasks = Array.from(tasks);
-    const [removed] = reorderedTasks.splice(source.index, 1);
-    reorderedTasks.splice(destination.index, 0, removed);
+    // Find the actual item from the main tasks array to move
+    const [removed] = reorderedTasks.splice(reorderedTasks.findIndex(t => t.id === result.draggableId), 1);
+    
+    // Find the index in the main array where the item should be inserted
+    if (!reorderedVisibleTasks[destination.index]) {
+      // If dropping at the end of the filtered list
+      let lastVisibleTaskInMainListIndex = -1;
+      if (reorderedVisibleTasks.length > 0) {
+        lastVisibleTaskInMainListIndex = reorderedTasks.findIndex(t => t.id === reorderedVisibleTasks[reorderedVisibleTasks.length-1].id);
+      }
+      reorderedTasks.splice(lastVisibleTaskInMainListIndex + 1, 0, removed);
+    } else {
+       const dropTargetId = reorderedVisibleTasks[destination.index].id;
+       const dropIndexInMain = reorderedTasks.findIndex(t => t.id === dropTargetId);
+       reorderedTasks.splice(dropIndexInMain, 0, removed);
+    }
 
     setTasks(reorderedTasks);
   };
@@ -134,6 +174,8 @@ export function TaskManager() {
           onEdit={handleEditTask}
           onDelete={(id) => setDeleteTaskId(id)}
           onDragEnd={onDragEnd}
+          focusing={focusing}
+          onToggleFocus={handleToggleFocus}
         />
         
       </main>

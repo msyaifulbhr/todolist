@@ -4,3 +4,5 @@ export type Task = {
   category: string;
   completed: boolean;
 };
+
+export type Focusing = string | null;

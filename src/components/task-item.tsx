@@ -1,6 +1,6 @@
 'use client';
 
-import { GripVertical, Pencil, Trash2, CheckCircle, Circle } from 'lucide-react';
+import { GripVertical, Pencil, Trash2, CheckCircle, Circle, Play, StopCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,18 +13,35 @@ interface TaskItemProps {
   onToggleComplete: (id: string) => void;
   onEdit: (task: Task) => void;
   onDelete: (id: string) => void;
+  onToggleFocus: (id: string) => void;
   isDragging?: boolean;
+  isFocused: boolean;
+  isDisabled: boolean;
 }
 
-export function TaskItem({ task, onToggleComplete, onEdit, onDelete, isDragging }: TaskItemProps) {
+export function TaskItem({ task, onToggleComplete, onEdit, onDelete, onToggleFocus, isDragging, isFocused, isDisabled }: TaskItemProps) {
+  const handleEdit = () => {
+    if (!isDisabled) onEdit(task);
+  }
+
+  const handleDelete = () => {
+    if (!isDisabled) onDelete(task.id);
+  }
+
+  const handleToggle = () => {
+    if (!isDisabled) onToggleComplete(task.id);
+  }
+
   return (
     <Card className={cn(
-      "w-full transition-all duration-200",
-      isDragging ? "shadow-lg scale-105" : "shadow-sm hover:shadow-md",
-      task.completed ? "bg-secondary/60" : "bg-card"
+      "w-full transition-all duration-300",
+      isDragging ? "shadow-lg scale-105" : "shadow-sm",
+      task.completed ? "bg-secondary/60" : "bg-card",
+      isFocused && !task.completed ? "ring-2 ring-primary shadow-lg" : "",
+      isDisabled ? "opacity-50 bg-secondary/40" : "hover:shadow-md",
     )}>
       <CardContent className="p-4 flex items-center gap-4">
-        <GripVertical className="h-5 w-5 text-muted-foreground cursor-grab shrink-0" />
+        <GripVertical className={cn("h-5 w-5 text-muted-foreground shrink-0", focusing !== null ? "cursor-not-allowed" : "cursor-grab")} />
         
         <div className="flex-grow overflow-hidden">
           <p
@@ -40,9 +57,21 @@ export function TaskItem({ task, onToggleComplete, onEdit, onDelete, isDragging 
         <Badge variant={task.completed ? 'outline' : 'secondary'} className="hidden sm:inline-flex shrink-0">{task.category}</Badge>
         <div className="flex items-center gap-1 shrink-0">
           <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                   <Button variant="ghost" size="icon" onClick={() => onToggleFocus(task.id)} disabled={task.completed} aria-label={isFocused ? `Berhenti fokus pada tugas ${task.title}` : `Mulai fokus pada tugas ${task.title}`}>
+                    {isFocused ? <StopCircle className="h-5 w-5 text-primary" /> : <Play className="h-5 w-5" />}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>{isFocused ? 'Berhenti Fokus' : 'Mulai Fokus'}</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" onClick={() => onToggleComplete(task.id)} aria-label={task.completed ? `Tandai tugas ${task.title} sebagai belum selesai` : `Tandai tugas ${task.title} sebagai selesai`}>
+                <Button variant="ghost" size="icon" onClick={handleToggle} disabled={isDisabled} aria-label={task.completed ? `Tandai tugas ${task.title} sebagai belum selesai` : `Tandai tugas ${task.title} sebagai selesai`}>
                     {task.completed ? <CheckCircle className="h-5 w-5 text-green-500" /> : <Circle className="h-5 w-5 text-muted-foreground" />}
                 </Button>
               </TooltipTrigger>
@@ -52,10 +81,10 @@ export function TaskItem({ task, onToggleComplete, onEdit, onDelete, isDragging 
             </Tooltip>
           </TooltipProvider>
 
-          <Button variant="ghost" size="icon" onClick={() => onEdit(task)} aria-label={`Edit tugas ${task.title}`}>
+          <Button variant="ghost" size="icon" onClick={handleEdit} disabled={isDisabled} aria-label={`Edit tugas ${task.title}`}>
             <Pencil className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive/80" onClick={() => onDelete(task.id)} aria-label={`Delete task ${task.title}`}>
+          <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive/80" onClick={handleDelete} disabled={isDisabled} aria-label={`Delete task ${task.title}`}>
             <Trash2 className="h-4 w-4" />
           </Button>
         </div>

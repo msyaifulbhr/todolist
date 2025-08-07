@@ -1,7 +1,7 @@
 'use client';
 
 import { TaskItem } from './task-item';
-import type { Task } from '@/types';
+import type { Task, Focusing } from '@/types';
 import { ListX } from 'lucide-react';
 import { DragDropContext, Droppable, Draggable, DropResult } from '@hello-pangea/dnd';
 
@@ -11,9 +11,11 @@ interface TaskListProps {
   onEdit: (task: Task) => void;
   onDelete: (id: string) => void;
   onDragEnd: (result: DropResult) => void;
+  focusing: Focusing;
+  onToggleFocus: (id: string) => void;
 }
 
-export function TaskList({ tasks, onToggleComplete, onEdit, onDelete, onDragEnd }: TaskListProps) {
+export function TaskList({ tasks, onToggleComplete, onEdit, onDelete, onDragEnd, focusing, onToggleFocus }: TaskListProps) {
   if (tasks.length === 0) {
     return (
       <div className="flex items-center justify-center h-64 border-2 border-dashed rounded-lg">
@@ -35,8 +37,12 @@ export function TaskList({ tasks, onToggleComplete, onEdit, onDelete, onDragEnd 
             ref={provided.innerRef}
             className="space-y-3"
           >
-            {tasks.map((task, index) => (
-              <Draggable key={task.id} draggableId={task.id} index={index}>
+            {tasks.map((task, index) => {
+              const isFocused = focusing === task.id;
+              const isDisabled = focusing !== null && !isFocused;
+
+              return (
+              <Draggable key={task.id} draggableId={task.id} index={index} isDragDisabled={focusing !== null}>
                 {(provided, snapshot) => (
                   <div
                     ref={provided.innerRef}
@@ -49,11 +55,14 @@ export function TaskList({ tasks, onToggleComplete, onEdit, onDelete, onDragEnd 
                       onEdit={onEdit}
                       onDelete={onDelete}
                       isDragging={snapshot.isDragging}
+                      isFocused={isFocused}
+                      isDisabled={isDisabled}
+                      onToggleFocus={onToggleFocus}
                     />
                   </div>
                 )}
               </Draggable>
-            ))}
+            )})}
             {provided.placeholder}
           </div>
         )}

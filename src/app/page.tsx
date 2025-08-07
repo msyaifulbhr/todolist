@@ -9,5 +9,9 @@ export default function Home() {
     setIsClient(true);
   }, []);
 
-  return isClient ? <TaskManager /> : null;
+  if (!isClient) {
+    return null; // Atau tampilkan UI loading skeleton di sini
+  }
+  
+  return <TaskManager />;
 }
