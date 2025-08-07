@@ -58,6 +58,7 @@ export function TaskList({ tasks, onToggleComplete, onEdit, onDelete, onDragEnd,
                       isFocused={isFocused}
                       isDisabled={isDisabled}
                       onToggleFocus={onToggleFocus}
+                      focusing={focusing}
                     />
                   </div>
                 )}

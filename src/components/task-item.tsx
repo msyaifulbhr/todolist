@@ -17,9 +17,10 @@ interface TaskItemProps {
   isDragging?: boolean;
   isFocused: boolean;
   isDisabled: boolean;
+  focusing: string | null;
 }
 
-export function TaskItem({ task, onToggleComplete, onEdit, onDelete, onToggleFocus, isDragging, isFocused, isDisabled }: TaskItemProps) {
+export function TaskItem({ task, onToggleComplete, onEdit, onDelete, onToggleFocus, isDragging, isFocused, isDisabled, focusing }: TaskItemProps) {
   const handleEdit = () => {
     if (!isDisabled) onEdit(task);
   }
@@ -36,7 +37,7 @@ export function TaskItem({ task, onToggleComplete, onEdit, onDelete, onToggleFoc
     <Card className={cn(
       "w-full transition-all duration-300",
       isDragging ? "shadow-lg scale-105" : "shadow-sm",
-      task.completed ? "bg-secondary/60" : "bg-card",
+      task.completed ? "bg-green-100 dark:bg-green-900/30" : "bg-card",
       isFocused && !task.completed ? "ring-2 ring-primary shadow-lg" : "",
       isDisabled ? "opacity-50 bg-secondary/40" : "hover:shadow-md",
     )}>

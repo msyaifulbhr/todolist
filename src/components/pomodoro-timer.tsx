@@ -15,14 +15,12 @@ export function PomodoroTimer() {
   const [timeLeft, setTimeLeft] = useState(WORK_DURATION);
   const [isActive, setIsActive] = useState(false);
   const [isBreak, setIsBreak] = useState(false);
-  const [isClient, setIsClient] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [showBreakDialog, setShowBreakDialog] = useState(false);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    setIsClient(true);
     if (typeof window !== 'undefined') {
         const audio = new Audio('https://cdn.pixabay.com/audio/2022/03/15/audio_2b40ee7870.mp3');
         audio.preload = 'auto';
@@ -61,14 +59,14 @@ export function PomodoroTimer() {
     setTimeLeft(BREAK_DURATION);
     playSound();
     setShowBreakDialog(false);
-  }, []);
+  }, [playSound]);
   
   const startWork = useCallback(() => {
     setIsActive(true);
     setIsBreak(false);
     setTimeLeft(WORK_DURATION);
     playSound();
-  }, [])
+  }, [playSound])
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
@@ -93,11 +91,7 @@ export function PomodoroTimer() {
         clearInterval(interval);
       }
     };
-  }, [isActive, timeLeft, isBreak, startBreak, startWork]);
-  
-  if (!isClient) {
-    return null;
-  }
+  }, [isActive, timeLeft, isBreak, startBreak, startWork, playSound]);
 
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Plus, ListTodo } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { TaskList } from '@/components/task-list';
@@ -23,6 +23,12 @@ export function TaskManager() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [deleteTaskId, setDeleteTaskId] = useState<string | null>(null);
   const [focusing, setFocusing] = useLocalStorage<Focusing>('focusing', null);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
 
   const { toast } = useToast();
 
@@ -99,38 +105,9 @@ export function TaskManager() {
       return;
     }
 
-    // Note: This reordering logic works on the currently filtered and sorted view,
-    // not the original `tasks` array. To make drag-and-drop work correctly
-    // with filtering, a more complex mapping between filtered indices and
-    // original indices would be needed. For this implementation, we reorder
-    // based on the visible list, which might feel more intuitive to the user.
-    const reorderedVisibleTasks = Array.from(filteredTasks);
-    const [movedItem] = reorderedVisibleTasks.splice(source.index, 1);
-    reorderedVisibleTasks.splice(destination.index, 0, movedItem);
-
-    const newTasks = tasks.map(t => {
-        const newIndex = reorderedVisibleTasks.findIndex(rt => rt.id === t.id);
-        return { ...t, order: newIndex > -1 ? newIndex : Infinity };
-    }).sort((a,b) => a.order - b.order).map(({order, ...rest}) => rest);
-    
-    // A simpler approach if direct mapping is not required:
     const reorderedTasks = Array.from(tasks);
-    // Find the actual item from the main tasks array to move
-    const [removed] = reorderedTasks.splice(reorderedTasks.findIndex(t => t.id === result.draggableId), 1);
-    
-    // Find the index in the main array where the item should be inserted
-    if (!reorderedVisibleTasks[destination.index]) {
-      // If dropping at the end of the filtered list
-      let lastVisibleTaskInMainListIndex = -1;
-      if (reorderedVisibleTasks.length > 0) {
-        lastVisibleTaskInMainListIndex = reorderedTasks.findIndex(t => t.id === reorderedVisibleTasks[reorderedVisibleTasks.length-1].id);
-      }
-      reorderedTasks.splice(lastVisibleTaskInMainListIndex + 1, 0, removed);
-    } else {
-       const dropTargetId = reorderedVisibleTasks[destination.index].id;
-       const dropIndexInMain = reorderedTasks.findIndex(t => t.id === dropTargetId);
-       reorderedTasks.splice(dropIndexInMain, 0, removed);
-    }
+    const [removed] = reorderedTasks.splice(source.index, 1);
+    reorderedTasks.splice(destination.index, 0, removed);
 
     setTasks(reorderedTasks);
   };
@@ -146,10 +123,12 @@ export function TaskManager() {
             </div>
             <h1 className="text-3xl md:text-4xl font-bold font-headline text-foreground">Tasker Offline</h1>
           </div>
+          {isClient && (
           <div className="flex items-center gap-4">
             <PomodoroTimer />
             <ExternalData />
           </div>
+          )}
         </header>
 
         <div className="mb-6 flex flex-col md:flex-row justify-between items-center gap-4 p-4 bg-card rounded-lg shadow-sm border">
